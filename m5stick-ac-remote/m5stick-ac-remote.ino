@@ -4,7 +4,7 @@
 #include <ir_Panasonic.h>
 #include <Preferences.h>
 
-const char* ssid     = "Buffalo-G-0950";
+const char* ssid     = "ここにSSIDを入力";
 const char* password = "ここにWiFiパスワードを入力";  // WiFiパスワードを入れてください
 
 WiFiServer server(80);
