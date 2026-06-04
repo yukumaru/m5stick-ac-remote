@@ -5,7 +5,7 @@
 #include <Preferences.h>
 
 const char* ssid     = "ここにSSIDを入力";
-const char* password = "ここにWiFiパスワードを入力";  // WiFiパスワードを入れてください
+const char* password = "ここにWiFiパスワードを入力";
 
 WiFiServer server(80);
 IRPanasonicAc ac(9);
@@ -150,7 +150,13 @@ void setup() {
   Serial.begin(115200);
   delay(1000);
 
-  ac.begin();  // IR送信の初期化
+  ac.begin();
+
+  // 固定IP設定
+  IPAddress local_IP(192, 168, 11, 17);
+  IPAddress gateway(192, 168, 11,  1);
+  IPAddress subnet (255, 255, 255,  0);
+  WiFi.config(local_IP, gateway, subnet);
 
   prefs.begin("ac", false);
   currentTemp = prefs.getFloat("temp", 26.0);
@@ -205,14 +211,12 @@ void loop() {
     msg = "除湿ON " + formatTemp(currentTemp) + "℃";
   } else if (req.indexOf("GET /temp_up") >= 0) {
     if (currentTemp < 30.0) currentTemp += 0.5;
-    saveTemp();
-    if (acIsOn) sendAC();
+    saveTemp(); if (acIsOn) sendAC();
     Serial.println("温度: " + formatTemp(currentTemp) + "℃");
     msg = "温度: " + formatTemp(currentTemp) + "℃";
   } else if (req.indexOf("GET /temp_down") >= 0) {
     if (currentTemp > 16.0) currentTemp -= 0.5;
-    saveTemp();
-    if (acIsOn) sendAC();
+    saveTemp(); if (acIsOn) sendAC();
     Serial.println("温度: " + formatTemp(currentTemp) + "℃");
     msg = "温度: " + formatTemp(currentTemp) + "℃";
   } else if (req.indexOf("GET /fan_up") >= 0) {
@@ -237,9 +241,7 @@ void loop() {
     msg = "風向: " + getSwingName(swingIndex);
   } else if (req.indexOf("GET /off") >= 0) {
     acIsOn = false;
-    ac.setModel(kPanasonicDke);
-    ac.off();
-    ac.send();
+    ac.setModel(kPanasonicDke); ac.off(); ac.send();
     Serial.println("AC OFF");
     msg = "エアコンをOFFにしました";
   }
